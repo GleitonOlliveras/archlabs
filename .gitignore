@@ -1,9 +1,29 @@
-node_modules/
-dist/
-.env
-*.log
-.DS_Store
+# Dependencies
+/node_modules
+/.pnpm
+/.yarn
 
-# Outputs pesados de renderização (opcional — descomente se não quiser versionar)
-# projetos/*/renderizado/
-# projetos/*/tour/
+# Next.js build
+/.next/
+/out/
+
+# Production
+/build
+
+# Misc
+.DS_Store
+*.pem
+
+# Debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local env files
+.env*.local
+.env
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
