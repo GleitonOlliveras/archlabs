@@ -1,0 +1,12 @@
+# ==============================================================================
+# ARCHLABS — Prompt Personalizado da Reforma
+# ==============================================================================
+# Escreva abaixo o que você quer mudar neste imóvel/laje corporativa.
+# Exemplo:
+# - Piso vinílico amadeirado tom carvalho claro
+# - Forro de gesso com sancas iluminadas e fitas de LED
+# - Divisórias de vidro temperado acústico com caixilho preto
+# - Estações de trabalho com mesas brancas e cadeiras ergonômicas Herman Miller
+# ==============================================================================
+
+Laje corporativa de alto padrão reformada, piso amadeirado carvalho claro, divisórias de vidro com perfil preto, estações de trabalho modernas com cadeiras ergonômicas, iluminação LED embutida, plantas decorativas e recepção com balcão de mármore.

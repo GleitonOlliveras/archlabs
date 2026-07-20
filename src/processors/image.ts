@@ -111,6 +111,10 @@ async function executeImagePipeline(file: DetectedFile): Promise<void> {
     const base64 = optimized.toString("base64");
     const dataUri = `data:image/jpeg;base64,${base64}`;
 
+    // ── 2. Resolver Prompt Personalizado ──
+    const prompt = await resolveCustomPrompt(file);
+    logger.info("IMAGE", `  ↳ Prompt aplicado: "${prompt.substring(0, 80)}..."`);
+
     // ── 3. Chamar Replicate ControlNet ──
     logger.info("IMAGE", "  ↳ Enviando para Replicate ControlNet Depth...");
     logger.debug("IMAGE", `  Modelo: ${CONFIG.replicate.model}`);
@@ -120,7 +124,7 @@ async function executeImagePipeline(file: DetectedFile): Promise<void> {
 
     const input: Record<string, unknown> = {
       image: dataUri,
-      prompt: CONFIG.controlnet.positivePrompt,
+      prompt: prompt,
       negative_prompt: CONFIG.controlnet.negativePrompt,
       num_inference_steps: CONFIG.replicate.steps,
       guidance_scale: CONFIG.replicate.guidanceScale,
@@ -225,4 +229,49 @@ async function listImageFiles(dir: string): Promise<string[]> {
   } catch {
     return [];
   }
+}
+
+/**
+ * Resolve o prompt para a imagem:
+ * 1. Procura um arquivo de prompt específico da foto (ex: `foto-1.txt` ou `foto-1.prompt.txt`)
+ * 2. Procura um `prompt.txt` na pasta do projeto
+ * 3. Se nenhum for encontrado, usa o prompt corporativo AAA padrão
+ */
+async function resolveCustomPrompt(file: DetectedFile): Promise<string> {
+  const baseName = path.basename(file.filename, path.extname(file.filename));
+
+  // Opção 1: foto-1.txt na pasta bruto/
+  const specificTxtPath = path.join(path.dirname(file.absolutePath), `${baseName}.txt`);
+  try {
+    const content = await fs.readFile(specificTxtPath, "utf-8");
+    if (content.trim()) {
+      logger.info("IMAGE", `  ↳ Usando prompt específico da foto: ${baseName}.txt`);
+      return combinePrompt(content.trim());
+    }
+  } catch {
+    /* não existe — tenta próxima opção */
+  }
+
+  // Opção 2: prompt.txt na raiz do projeto (ex: projetos/Faria_Lima_1200/prompt.txt)
+  const projectPromptPath = path.join(file.projectRoot, "prompt.txt");
+  try {
+    const content = await fs.readFile(projectPromptPath, "utf-8");
+    if (content.trim()) {
+      logger.info("IMAGE", `  ↳ Usando prompt do projeto: prompt.txt`);
+      return combinePrompt(content.trim());
+    }
+  } catch {
+    /* não existe — tenta próxima opção */
+  }
+
+  // Opção 3: Fallback para o prompt corporativo AAA padrão
+  return CONFIG.controlnet.positivePrompt;
+}
+
+/**
+ * Combina as instruções personalizadas do usuário com qualificadores de foto arquitetônica/qualidade AAA.
+ */
+function combinePrompt(customInstructions: string): string {
+  const qualityBoost = "architectural photography, photorealistic 8k, ultra-detailed, warm premium lighting, corporate AAA standard";
+  return `${customInstructions}, ${qualityBoost}`;
 }
